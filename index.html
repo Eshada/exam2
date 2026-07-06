@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UoPeople – Online Assessment Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #2d2f4e;
+    --navy-light: #3d4068;
+    --navy-dark: #1e2035;
+    --gold: #c9a84c;
+    --gold-light: #e2c47a;
+    --gold-pale: #f5eed9;
+    --cream: #fdfbf6;
+    --white: #ffffff;
+    --gray-100: #f4f4f6;
+    --gray-200: #e8e8ee;
+    --gray-400: #9999aa;
+    --gray-600: #555566;
+    --success: #2e7d54;
+    --error: #b03535;
+    --radius: 10px;
+    --shadow: 0 4px 24px rgba(45,47,78,0.10);
+    --shadow-lg: 0 8px 40px rgba(45,47,78,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .site-header {
+    background: var(--navy);
+    border-bottom: 3px solid var(--gold);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.22);
+  }
+  .site-header img { height: 42px; filter: brightness(0) invert(1); }
+  .header-titles { display: flex; flex-direction: column; }
+  .header-titles .portal-name {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+  .header-titles .portal-sub {
+    color: var(--gold-light);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-badge {
+    background: rgba(201,168,76,0.18);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  #header-user-info {
+    color: var(--gray-400);
+    font-size: 0.82rem;
+    display: none;
+  }
+  #header-user-info span { color: var(--gold-light); font-weight: 600; }
+
+  /* ─── PAGES ─── */
+  .page { display: none; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+  /* ─── LOGIN PAGE ─── */
+  #page-login {
+    min-height: calc(100vh - 69px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    background: linear-gradient(160deg, var(--cream) 60%, #e8e8f5 100%);
+  }
+  #page-login.active { display: flex; }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    padding: 50px 48px;
+    width: 100%;
+    max-width: 440px;
+    border-top: 4px solid var(--gold);
+  }
+  .login-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .login-card .subtitle {
+    color: var(--gray-400);
+    font-size: 0.85rem;
+    margin-bottom: 36px;
+  }
+
+  .form-group { margin-bottom: 22px; }
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--navy-light);
+    margin-bottom: 8px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    color: var(--navy);
+    background: var(--gray-100);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+    background: var(--white);
+  }
+
+  .login-hint {
+    background: var(--gold-pale);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    margin-bottom: 26px;
+  }
+  .login-hint strong { color: var(--navy); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: var(--navy-light); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .error-msg {
+    color: var(--error);
+    font-size: 0.82rem;
+    margin-top: 12px;
+    text-align: center;
+    display: none;
+  }
+
+  /* ─── EXAM PAGE ─── */
+  #page-exam {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .exam-header-block {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+  }
+  .exam-course {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .exam-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 4px;
+  }
+  .exam-meta { font-size: 0.8rem; color: var(--gray-400); }
+  .exam-timer-block { text-align: right; }
+  .timer-label { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-400); }
+  #timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+  }
+
+  .exam-info-bar {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .info-chip {
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .info-chip .label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 4px; }
+  .info-chip .value { font-size: 1rem; font-weight: 600; color: var(--navy); }
+
+  .progress-bar-wrap { margin-bottom: 32px; }
+  .progress-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--gray-600);
+    margin-bottom: 6px;
+  }
+  .progress-bar-track {
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--navy), var(--gold));
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 30px 32px;
+    margin-bottom: 20px;
+    border-left: 4px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .question-card.answered { border-left-color: var(--gold); }
+
+  .question-num {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .question-difficulty {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-left: 10px;
+  }
+  .diff-medium { background: #fff3d0; color: #9a7200; }
+  .diff-hard { background: #ffe0e0; color: #9a2020; }
+
+  .question-text {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--navy);
+    margin-bottom: 22px;
+  }
+
+  .choices { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .choice-item label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .choice-item label:hover { border-color: var(--navy-light); background: var(--gray-100); }
+  .choice-item input[type="radio"] { display: none; }
+  .choice-item input[type="radio"]:checked + label {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+    font-weight: 600;
+  }
+  .choice-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gray-200);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--navy-light);
+    background: var(--gray-100);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .choice-item input[type="radio"]:checked + label .choice-letter {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--white);
+  }
+
+  .submit-section {
+    text-align: center;
+    padding: 32px 0 0;
+  }
+  .submit-section p {
+    color: var(--gray-600);
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+  }
+  .btn-submit {
+    padding: 16px 52px;
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: var(--shadow);
+  }
+  .btn-submit:hover { background: var(--gold); color: var(--navy); transform: translateY(-2px); }
+  .btn-submit:active { transform: translateY(0); }
+  .unanswered-warning {
+    color: var(--error);
+    font-size: 0.82rem;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* ─── WAITING PAGE ─── */
+  #page-waiting {
+    min-height: calc(100vh - 69px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    background: linear-gradient(160deg, #1e2035 0%, var(--navy) 100%);
+    color: var(--white);
+  }
+  #page-waiting.active { display: flex; }
+
+  .waiting-card {
+    background: var(--navy-dark);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 56px 48px;
+    width: 100%;
+    max-width: 540px;
+    text-align: center;
+    border-top: 5px solid var(--gold);
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+
+  .hourglass-spinner {
+    font-size: 3.8rem;
+    margin-bottom: 20px;
+    display: inline-block;
+    animation: pulseGlow 2s infinite ease-in-out;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .waiting-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+  .waiting-card .tagline {
+    color: var(--gold-pale);
+    font-size: 0.88rem;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .status-badge-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(201,168,76,0.15);
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+  .status-badge-pending .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: blink 1.2s infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .wait-timer-box {
+    background: rgba(255,255,255,0.05);
+    border: 1.5px dashed var(--gold);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .wait-timer-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+  }
+  #wait-timer-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  .wait-progress-track {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  #wait-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    width: 100%;
+    transition: width 1s linear;
+  }
+
+  .bypass-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--gray-400);
+    font-size: 0.75rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .bypass-btn:hover {
+    color: var(--white);
+    border-color: var(--gold);
+  }
+
+  /* ─── CELEBRATION / RESULTS ─── */
+  #page-result {
+    min-height: calc(100vh - 69px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    background: linear-gradient(160deg, #eef0ff 0%, var(--cream) 60%);
+  }
+  #page-result.active { display: flex; }
+
+  .result-card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    padding: 56px 52px;
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+    border-top: 5px solid var(--gold);
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+    overflow: hidden;
+  }
+  @keyframes popIn { from { opacity:0; transform: scale(0.88); } to { opacity:1; transform: scale(1); } }
+
+  .confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .trophy-icon { font-size: 3.5rem; margin-bottom: 16px; display: block; animation: bounce 1s 0.5s ease both; }
+  @keyframes bounce { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-10px); } }
+
+  .result-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .result-card .tagline {
+    color: var(--gray-400);
+    font-size: 0.88rem;
+    margin-bottom: 36px;
+  }
+
+  .score-ring {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) calc(var(--pct)*3.6deg), var(--gray-200) 0deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 32px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .score-ring::after {
+    content: '';
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    background: var(--white);
+    border-radius: 50%;
+  }
+  .score-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1;
+  }
+  .score-denom { font-size: 0.78rem; color: var(--gray-400); }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--gray-100);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .stat-box .stat-label { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 4px; }
+  .stat-box .stat-val { font-size: 1rem; font-weight: 700; color: var(--navy); }
+
+  .confirm-msg {
+    background: linear-gradient(135deg, #e8f5ee, #f0faf4);
+    border: 1.5px solid #b2d8c2;
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    color: var(--success);
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .confirm-msg svg { min-width: 20px; }
+
+  .result-footer {
+    font-size: 0.75rem;
+    color: var(--gray-400);
+    border-top: 1px solid var(--gray-200);
+    padding-top: 18px;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--gray-100); }
+  ::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<canvas class="confetti-canvas" id="confetti-canvas"></canvas>
+
+<!-- HEADER -->
+<header class="site-header">
+  <img src="data:image/webp;base64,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" alt="University of the People">
+  <div class="header-titles">
+    <span class="portal-name">Online Assessment Portal</span>
+    <span class="portal-sub">University of the People</span>
+  </div>
+  <div class="header-right">
+    <div class="header-badge">Secure Session</div>
+    <div id="header-user-info">Signed in as: <span id="header-username"></span></div>
+  </div>
+</header>
+
+<!-- ══════════════ LOGIN PAGE ══════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-card">
+    <h1>Student Sign In</h1>
+    <p class="subtitle">Access your online assessment portal</p>
+
+    <div class="login-hint">
+      Please enter your <strong>Academic ID</strong> and <strong>Password</strong> to continue.
+    </div>
+
+    <div class="form-group">
+      <label>Academic ID</label>
+      <input type="text" id="input-id" placeholder="e.g. 299322" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="input-pass" placeholder="••••••••">
+    </div>
+
+    <button class="btn-primary" onclick="doLogin()">Sign In &rarr;</button>
+    <p class="error-msg" id="login-error">&#10006; Invalid Academic ID or Password. Please try again.</p>
+
+    <p style="text-align:center;font-size:0.75rem;color:var(--gray-400);margin-top:22px;">
+      University of the People &bull; Secure Assessment System &bull; AY 2025–2026
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ EXAM PAGE ══════════════ -->
+<div id="page-exam" class="page">
+
+  <div class="exam-header-block">
+    <div>
+      <div class="exam-course">CS 1101 &bull; Programming Fundamentals</div>
+      <div class="exam-title">Midterm Online Examination</div>
+      <div class="exam-meta">Academic Year 2025–2026 &bull; Term 3 &bull; Student: <span id="exam-student-name" style="color:var(--gold-light)"></span></div>
+    </div>
+    <div class="exam-timer-block">
+      <div class="timer-label">Time Elapsed</div>
+      <div id="timer-display">00:00</div>
+    </div>
+  </div>
+
+  <div class="exam-info-bar">
+    <div class="info-chip">
+      <div class="label">Questions</div>
+      <div class="value">40</div>
+    </div>
+    <div class="info-chip">
+      <div class="label">Difficulty</div>
+      <div class="value">Med – Hard</div>
+    </div>
+    <div class="info-chip">
+      <div class="label">Total Marks</div>
+      <div class="value">40 pts</div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-label">
+      <span>Progress</span>
+      <span id="progress-label">0 / 40 answered</span>
+    </div>
+    <div class="progress-bar-track"><div id="progress-fill"></div></div>
+  </div>
+
+  <div id="questions-container"></div>
+
+  <div class="submit-section">
+    <p>Review all your answers before submitting. Once submitted, you cannot change your responses.</p>
+    <button class="btn-submit" onclick="submitExam()">Submit Examination</button>
+    <p class="unanswered-warning" id="unanswered-warning"></p>
+  </div>
+</div>
+
+<!-- ══════════════ WAITING / EVALUATION PAGE (15 MIN DELAY) ══════════════ -->
+<div id="page-waiting" class="page">
+  <div class="waiting-card">
+    <span class="hourglass-spinner">⏳</span>
+    <h2>Examination Submitted!</h2>
+    <p class="tagline">Your examination answers have been securely recorded and locked in the UoPeople Academic Portal.</p>
+
+    <div class="status-badge-pending">
+      <span class="dot"></span> Official Evaluation & Integrity Verification In Progress
+    </div>
+
+    <div class="wait-timer-box">
+      <div class="wait-timer-label">Results Releasing In</div>
+      <div id="wait-timer-display">15:00</div>
+      <div class="wait-progress-track">
+        <div id="wait-progress-fill"></div>
+      </div>
+    </div>
+
+    <p style="font-size:0.8rem;color:var(--gray-400);line-height:1.5;">
+      Please remain on this page or keep your browser open. Your final calculated score and detailed performance metrics will automatically display once the evaluation countdown reaches zero.
+    </p>
+
+    <button class="bypass-btn" onclick="bypassWait()">⚡ Fast-Forward Evaluation (Dev Preview)</button>
+  </div>
+</div>
+
+<!-- ══════════════ RESULT PAGE ══════════════ -->
+<div id="page-result" class="page">
+  <div class="result-card">
+    <span class="trophy-icon">🎓</span>
+    <h2>Examination Results Verified</h2>
+    <p class="tagline" id="result-tagline"></p>
+
+    <div class="score-ring" id="score-ring">
+      <div class="score-inner">
+        <div class="score-number" id="result-score-num">—</div>
+        <div class="score-denom">out of 40</div>
+      </div>
+    </div>
+
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-label">Duration</div>
+        <div class="stat-val" id="result-duration">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Percentage</div>
+        <div class="stat-val" id="result-pct">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Correct</div>
+        <div class="stat-val" id="result-correct">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Incorrect</div>
+        <div class="stat-val" id="result-incorrect">—</div>
+      </div>
+    </div>
+
+    <div class="confirm-msg">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <span>Your examination results have been verified and officially recorded into your academic transcript.</span>
+    </div>
+
+    <div class="result-footer">
+      Student: <strong id="result-student"></strong> &bull; Course: CS 1101 &bull; AY 2025–2026 Term 3
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA & PATTERN CONFIGURATION
+// ─────────────────────────────────────────────
+const CORRECT_ID   = "299322";
+const CORRECT_PASS = "4664";
+const STUDENT_NAME = "Essam Abdullah Dhamri";
+
+// Correct Answer Pattern: C (2), A (0), B (1), D (3) repeating for all 40 questions
+const rawQuestions = [
+  // 1-4 (C, A, B, D)
+  {
+    text: "What is the primary function of the Central Processing Unit (CPU) in a computer system?",
+    difficulty: "medium",
+    choices: [
+      "To store user files permanently on disk",
+      "To manage wireless network connections",
+      "To execute program instructions and process data",
+      "To render high-resolution 3D graphics on the screen"
+    ]
+  },
+  {
+    text: "Which data structure operates strictly on a First-In, First-Out (FIFO) access policy?",
+    difficulty: "medium",
+    choices: [
+      "Queue",
+      "Stack",
+      "Binary Search Tree",
+      "Max Heap"
+    ]
+  },
+  {
+    text: "What is the average-case time complexity of searching for an element in a balanced Binary Search Tree (BST)?",
+    difficulty: "medium",
+    choices: [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ]
+  },
+  {
+    text: "Which HTTP response status code indicates that the requested resource could not be found on the server?",
+    difficulty: "hard",
+    choices: [
+      "200 OK",
+      "301 Moved Permanently",
+      "403 Forbidden",
+      "404 Not Found"
+    ]
+  },
+
+  // 5-8 (C, A, B, D)
+  {
+    text: "In Object-Oriented Programming (OOP), which mechanism allows a subclass to acquire properties and methods of a parent class?",
+    difficulty: "medium",
+    choices: [
+      "Encapsulation",
+      "Polymorphism",
+      "Inheritance",
+      "Abstraction"
+    ]
+  },
+  {
+    text: "Which sorting algorithm utilizes the divide-and-conquer strategy by selecting a pivot element to partition the array?",
+    difficulty: "hard",
+    choices: [
+      "Quick Sort",
+      "Bubble Sort",
+      "Insertion Sort",
+      "Selection Sort"
+    ]
+  },
+  {
+    text: "In SQL, which clause is specifically used to filter groups resulting from an aggregate function like SUM or COUNT?",
+    difficulty: "medium",
+    choices: [
+      "WHERE",
+      "HAVING",
+      "GROUP BY",
+      "ORDER BY"
+    ]
+  },
+  {
+    text: "In Python, which built-in function returns the total number of items contained within a list or sequence?",
+    difficulty: "medium",
+    choices: [
+      "count()",
+      "size()",
+      "total()",
+      "len()"
+    ]
+  },
+
+  // 9-12 (C, A, B, D)
+  {
+    text: "Which component of an operating system serves as the core interface managing hardware resources for applications?",
+    difficulty: "hard",
+    choices: [
+      "Command Line Shell",
+      "Language Compiler",
+      "Kernel",
+      "Dynamic Linker"
+    ]
+  },
+  {
+    text: "What is the worst-case time complexity of Selection Sort algorithm?",
+    difficulty: "medium",
+    choices: [
+      "O(n²)",
+      "O(n log n)",
+      "O(n)",
+      "O(1)"
+    ]
+  },
+  {
+    text: "Which protocol is standard for establishing encrypted, secure communications over the World Wide Web?",
+    difficulty: "medium",
+    choices: [
+      "HTTP",
+      "HTTPS",
+      "FTP",
+      "SMTP"
+    ]
+  },
+  {
+    text: "What does 'IP' stand for in computer networking protocol terminology?",
+    difficulty: "medium",
+    choices: [
+      "Internal Program",
+      "Integrated Path",
+      "Interactive Process",
+      "Internet Protocol"
+    ]
+  },
+
+  // 13-16 (C, A, B, D)
+  {
+    text: "Which data structure is optimal for implementing Breadth-First Search (BFS) in a graph?",
+    difficulty: "hard",
+    choices: [
+      "Stack",
+      "Priority Queue",
+      "Queue",
+      "Array"
+    ]
+  },
+  {
+    text: "In database transaction processing, what does the ACID acronym stand for?",
+    difficulty: "hard",
+    choices: [
+      "Atomicity, Consistency, Isolation, Durability",
+      "Access, Control, Integrity, Data",
+      "Authentication, Cipher, Identification, Decryption",
+      "Association, Cluster, Index, Domain"
+    ]
+  },
+  {
+    text: "Which asymptotic notation describes a tight upper bound on an algorithm's growth rate?",
+    difficulty: "medium",
+    choices: [
+      "Big Omega Ω(n)",
+      "Big O O(n)",
+      "Big Theta Θ(n)",
+      "Little o o(n)"
+    ]
+  },
+  {
+    text: "Which operating system memory management technique eliminates the need for contiguous allocation of physical memory?",
+    difficulty: "hard",
+    choices: [
+      "Contiguous partitioning",
+      "Fixed partitioning",
+      "Dynamic partitioning",
+      "Paging"
+    ]
+  },
+
+  // 17-20 (C, A, B, D)
+  {
+    text: "What is the evaluation result of `Boolean(0)` in JavaScript?",
+    difficulty: "medium",
+    choices: [
+      "true",
+      "undefined",
+      "false",
+      "null"
+    ]
+  },
+  {
+    text: "Which Git command clones an existing remote repository onto your local development machine?",
+    difficulty: "medium",
+    choices: [
+      "git clone",
+      "git pull",
+      "git checkout",
+      "git init"
+    ]
+  },
+  {
+    text: "In a binary tree, what is the maximum number of nodes possible at depth level `k` (where root is depth 0)?",
+    difficulty: "hard",
+    choices: [
+      "k²",
+      "2^k",
+      "2k",
+      "2^(k+1)"
+    ]
+  },
+  {
+    text: "Which Object-Oriented principle focuses on exposing only essential features while masking implementation details?",
+    difficulty: "medium",
+    choices: [
+      "Encapsulation",
+      "Inheritance",
+      "Polymorphism",
+      "Abstraction"
+    ]
+  },
+
+  // 21-24 (C, A, B, D)
+  {
+    text: "Which data structure is implicitly used by compilers to manage active function calls and local variables?",
+    difficulty: "hard",
+    choices: [
+      "Linked List",
+      "Queue",
+      "Stack",
+      "Hash Map"
+    ]
+  },
+  {
+    text: "What is the primary objective of creating an index on a database table column?",
+    difficulty: "medium",
+    choices: [
+      "To accelerate data retrieval queries",
+      "To encrypt data stored in table rows",
+      "To prevent duplicate record entry",
+      "To shrink the physical file size on disk"
+    ]
+  },
+  {
+    text: "In the OSI 7-layer model, which layer handles packet routing across diverse interconnected networks?",
+    difficulty: "medium",
+    choices: [
+      "Data Link Layer",
+      "Network Layer",
+      "Transport Layer",
+      "Application Layer"
+    ]
+  },
+  {
+    text: "What is the time complexity of accessing an arbitrary element by index in a standard array?",
+    difficulty: "medium",
+    choices: [
+      "O(n)",
+      "O(log n)",
+      "O(n²)",
+      "O(1)"
+    ]
+  },
+
+  // 25-28 (C, A, B, D)
+  {
+    text: "Which Java keyword prevents a class from being subclassed or a method from being overridden?",
+    difficulty: "medium",
+    choices: [
+      "static",
+      "abstract",
+      "final",
+      "private"
+    ]
+  },
+  {
+    text: "What phenomenon occurs when two distinct keys produce the same index value in a hash table?",
+    difficulty: "medium",
+    choices: [
+      "Hash collision",
+      "Stack overflow",
+      "Memory leak",
+      "Null reference exception"
+    ]
+  },
+  {
+    text: "Which tree traversal order visits nodes of a Binary Search Tree (BST) in ascending sorted sequence?",
+    difficulty: "hard",
+    choices: [
+      "Pre-order",
+      "In-order",
+      "Post-order",
+      "Level-order"
+    ]
+  },
+  {
+    text: "In software engineering best practices, what does the acronym 'DRY' stand for?",
+    difficulty: "medium",
+    choices: [
+      "Data Recovery Yield",
+      "Design Requirements Yield",
+      "Document Repeated Yarns",
+      "Don't Repeat Yourself"
+    ]
+  },
+
+  // 29-32 (C, A, B, D)
+  {
+    text: "What is the result of the modulus expression `15 % 4` in standard integer arithmetic?",
+    difficulty: "medium",
+    choices: [
+      "3.75",
+      "0",
+      "3",
+      "1"
+    ]
+  },
+  {
+    text: "Which graph classification consists of edges that possess a specific direction from one vertex to another?",
+    difficulty: "medium",
+    choices: [
+      "Directed Graph (Digraph)",
+      "Undirected Graph",
+      "Complete Graph",
+      "Bipartite Graph"
+    ]
+  },
+  {
+    text: "Which port number is standard for unencrypted HTTP web traffic?",
+    difficulty: "medium",
+    choices: [
+      "443",
+      "80",
+      "22",
+      "21"
+    ]
+  },
+  {
+    text: "What is the worst-case time complexity of Quick Sort algorithm when encountering poor pivot selection?",
+    difficulty: "hard",
+    choices: [
+      "O(n)",
+      "O(n log n)",
+      "O(log n)",
+      "O(n²)"
+    ]
+  },
+
+  // 33-36 (C, A, B, D)
+  {
+    text: "Which linear data structure allows insertion and deletion operations at both ends in O(1) time?",
+    difficulty: "hard",
+    choices: [
+      "Stack",
+      "Queue",
+      "Deque (Double-ended Queue)",
+      "Priority Queue"
+    ]
+  },
+  {
+    text: "What is the output value of `Math.floor(4.9)` in JavaScript?",
+    difficulty: "medium",
+    choices: [
+      "4",
+      "5",
+      "4.9",
+      "0"
+    ]
+  },
+  {
+    text: "Which SOLID software principle states that classes should be open for extension, but closed for modification?",
+    difficulty: "hard",
+    choices: [
+      "Single Responsibility Principle",
+      "Open/Closed Principle",
+      "Liskov Substitution Principle",
+      "Dependency Inversion Principle"
+    ]
+  },
+  {
+    text: "In concurrent programming, what is a synchronization primitive restricted strictly to values 0 and 1 called?",
+    difficulty: "hard",
+    choices: [
+      "Counting Semaphore",
+      "Condition Variable",
+      "Monitor",
+      "Mutex (Binary Semaphore)"
+    ]
+  },
+
+  // 37-40 (C, A, B, D)
+  {
+    text: "Which standard HTML element is used to embed or reference client-side JavaScript code?",
+    difficulty: "medium",
+    choices: [
+      "<js>",
+      "<code script>",
+      "<script>",
+      "<javascript>"
+    ]
+  },
+  {
+    text: "What is the average-case lookup time complexity in a Hash Table with an effective hash function?",
+    difficulty: "medium",
+    choices: [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ]
+  },
+  {
+    text: "Which CSS property modifies the background fill color of a container element?",
+    difficulty: "medium",
+    choices: [
+      "color",
+      "background-color",
+      "canvas-bg",
+      "border-color"
+    ]
+  },
+  {
+    text: "What is the primary advantage of Dynamic Programming over simple recursive algorithms?",
+    difficulty: "hard",
+    choices: [
+      "It requires zero extra memory space",
+      "It operates without requiring base cases",
+      "It enables multi-core execution automatically",
+      "It avoids redundant subproblem calculations by storing intermediate results (memoization)"
+    ]
+  }
+];
+
+// Map pattern index to correct choices: CABD pattern = [2, 0, 1, 3] (C=2, A=0, B=1, D=3)
+const pattern = [2, 0, 1, 3];
+const questions = rawQuestions.map((q, i) => ({
+  ...q,
+  correct: pattern[i % 4]
+}));
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let timerInterval = null;
+let elapsedSeconds = 0;
+let answers = new Array(40).fill(null);
+let finalScore = 0;
+
+let waitSeconds = 15 * 60; // 15 minutes = 900 seconds
+let waitInterval = null;
+
+// ─────────────────────────────────────────────
+//  LOGIN
+// ─────────────────────────────────────────────
+function doLogin() {
+  const id   = document.getElementById('input-id').value.trim();
+  const pass = document.getElementById('input-pass').value.trim();
+  const err  = document.getElementById('login-error');
+  if (id === CORRECT_ID && pass === CORRECT_PASS) {
+    err.style.display = 'none';
+    document.getElementById('header-username').textContent = STUDENT_NAME;
+    document.getElementById('header-user-info').style.display = 'block';
+    document.getElementById('exam-student-name').textContent = STUDENT_NAME;
+    showPage('page-exam');
+    buildQuestions();
+    startTimer();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('input-pass').value = '';
+  }
+}
+
+document.getElementById('input-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('input-id').addEventListener('keydown',  e => { if(e.key==='Enter') doLogin(); });
+
+// ─────────────────────────────────────────────
+//  PAGES
+// ─────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────────
+//  TIMER (EXAM DURATION)
+// ─────────────────────────────────────────────
+function startTimer() {
+  timerInterval = setInterval(() => {
+    elapsedSeconds++;
+    const m = String(Math.floor(elapsedSeconds / 60)).padStart(2,'0');
+    const s = String(elapsedSeconds % 60).padStart(2,'0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+function formatDuration(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  if (m === 0) return `${s}s`;
+  return `${m}m ${s}s`;
+}
+
+// ─────────────────────────────────────────────
+//  BUILD QUESTIONS
+// ─────────────────────────────────────────────
+function buildQuestions() {
+  const letters = ['A','B','C','D'];
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `qcard-${qi}`;
+
+    const diffClass = q.difficulty === 'hard' ? 'diff-hard' : 'diff-medium';
+    const diffLabel = q.difficulty === 'hard' ? 'Hard' : 'Medium';
+
+    const choicesHTML = q.choices.map((c, ci) => `
+      <li class="choice-item">
+        <input type="radio" name="q${qi}" id="q${qi}c${ci}" value="${ci}" onchange="onAnswer(${qi}, ${ci})">
+        <label for="q${qi}c${ci}">
+          <span class="choice-letter">${letters[ci]}</span>
+          ${c}
+        </label>
+      </li>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="question-num">
+        Question ${qi + 1} of 40
+        <span class="question-difficulty ${diffClass}">${diffLabel}</span>
+      </div>
+      <div class="question-text">${q.text.replace(/\n/g, '<br>')}</div>
+      <ul class="choices">${choicesHTML}</ul>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────
+//  ANSWER TRACKING
+// ─────────────────────────────────────────────
+function onAnswer(qi, ci) {
+  answers[qi] = ci;
+  document.getElementById(`qcard-${qi}`).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progress-label').textContent = `${answered} / 40 answered`;
+  document.getElementById('progress-fill').style.width = `${(answered/40)*100}%`;
+}
+
+// ─────────────────────────────────────────────
+//  SUBMIT & 15-MINUTE WAIT DELAY
+// ─────────────────────────────────────────────
+function submitExam() {
+  const unanswered = answers.map((a,i) => a===null ? i+1 : null).filter(Boolean);
+  const warning = document.getElementById('unanswered-warning');
+
+  if (unanswered.length > 0) {
+    warning.style.display = 'block';
+    warning.textContent = `⚠ Please answer all questions before submitting. Unanswered: Q${unanswered.join(', Q')}.`;
+    document.getElementById(`qcard-${unanswered[0]-1}`).scrollIntoView({ behavior:'smooth', block:'center' });
+    return;
+  }
+
+  warning.style.display = 'none';
+  clearInterval(timerInterval);
+
+  // Calculate final score
+  finalScore = answers.reduce((acc, ans, i) => ans === questions[i].correct ? acc+1 : acc, 0);
+
+  // Start 15-minute wait countdown page
+  startWaitingCountdown();
+}
+
+function startWaitingCountdown() {
+  showPage('page-waiting');
+  updateWaitDisplay();
+
+  waitInterval = setInterval(() => {
+    waitSeconds--;
+    updateWaitDisplay();
+    if (waitSeconds <= 0) {
+      clearInterval(waitInterval);
+      revealResults();
+    }
+  }, 1000);
+}
+
+function updateWaitDisplay() {
+  const m = String(Math.floor(waitSeconds / 60)).padStart(2, '0');
+  const s = String(waitSeconds % 60).padStart(2, '0');
+  document.getElementById('wait-timer-display').textContent = `${m}:${s}`;
+  const pct = (waitSeconds / (15 * 60)) * 100;
+  document.getElementById('wait-progress-fill').style.width = `${pct}%`;
+}
+
+function bypassWait() {
+  if (waitInterval) clearInterval(waitInterval);
+  revealResults();
+}
+
+// ─────────────────────────────────────────────
+//  REVEAL FINAL RESULTS
+// ─────────────────────────────────────────────
+function revealResults() {
+  const score = finalScore;
+  const total = 40;
+  const pct = Math.round((score / total) * 100);
+  const wrong = total - score;
+
+  document.getElementById('result-score-num').textContent = score;
+  document.getElementById('result-duration').textContent = formatDuration(elapsedSeconds);
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('result-correct').textContent = score + ' / ' + total;
+  document.getElementById('result-incorrect').textContent = wrong + ' / ' + total;
+  document.getElementById('result-student').textContent = STUDENT_NAME;
+
+  let tagline = '';
+  if (pct >= 90) tagline = 'Outstanding performance, ' + STUDENT_NAME.split(' ')[0] + '! Excellent work.';
+  else if (pct >= 70) tagline = 'Good job, ' + STUDENT_NAME.split(' ')[0] + '! Keep pushing forward.';
+  else tagline = 'Examination completed. Review the material and keep improving!';
+  document.getElementById('result-tagline').textContent = tagline;
+
+  document.getElementById('score-ring').style.setProperty('--pct', pct);
+
+  showPage('page-result');
+  launchConfetti();
+}
+
+// ─────────────────────────────────────────────
+//  CONFETTI
+// ─────────────────────────────────────────────
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#2d2f4e','#c9a84c','#e2c47a','#3d4068','#f5eed9','#ffffff'];
+  const pieces = Array.from({length: 140}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    r: Math.random() * 6 + 3,
+    d: Math.random() * 80 + 20,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    tilt: Math.random() * 10 - 5,
+    tiltAngle: 0,
+    tiltSpeed: Math.random() * 0.1 + 0.05,
+    speed: Math.random() * 3 + 1.5
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      p.tiltAngle += p.tiltSpeed;
+      p.y += p.speed;
+      p.tilt = Math.sin(p.tiltAngle) * 12;
+      if (p.y > canvas.height + 20) {
+        p.y = -10;
+        p.x = Math.random() * canvas.width;
+      }
+      ctx.beginPath();
+      ctx.lineWidth = p.r;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r/4, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r/4);
+      ctx.stroke();
+    });
+    frame++;
+    if (frame < 260) requestAnimationFrame(draw);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+  draw();
+}
+</script>
+</body>
+</html>
